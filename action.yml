@@ -1,0 +1,54 @@
+name: 'Send to WhatsApp + Telegram'
+description: 'Send files and messages via WhatsApp (TimelineAI) with Telegram backup. Retry logic built-in.'
+branding:
+  icon: 'send'
+  color: 'green'
+
+inputs:
+  file:
+    description: 'Path to file to send'
+    required: true
+  phone:
+    description: 'WhatsApp phone number (e.g. 972528012869)'
+    required: true
+  caption:
+    description: 'Message text / caption for the file'
+    required: true
+  timelineai_token:
+    description: 'TimelineAI API token'
+    required: true
+  telegram_bot_token:
+    description: 'Telegram Bot API token'
+    required: false
+    default: ''
+  telegram_chat_id:
+    description: 'Telegram chat ID for backup delivery'
+    required: false
+    default: ''
+
+outputs:
+  status:
+    description: 'Delivery status: whatsapp_sent, telegram_fallback, both_sent, failed'
+    value: ${{ steps.send.outputs.status }}
+  message_uid:
+    description: 'WhatsApp message UID (if sent)'
+    value: ${{ steps.send.outputs.message_uid }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Install dependencies
+      shell: bash
+      run: pip install requests -q
+
+    - name: Send file
+      id: send
+      shell: bash
+      env:
+        INPUT_FILE: ${{ inputs.file }}
+        INPUT_PHONE: ${{ inputs.phone }}
+        INPUT_CAPTION: ${{ inputs.caption }}
+        TIMELINEAI_TOKEN: ${{ inputs.timelineai_token }}
+        TELEGRAM_BOT_TOKEN: ${{ inputs.telegram_bot_token }}
+        TELEGRAM_CHAT_ID: ${{ inputs.telegram_chat_id }}
+      run: python ${{ github.action_path }}/send.py
